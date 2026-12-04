@@ -1,9 +1,9 @@
 # Order & Stock Management Application
 
-Fullstack Wholesale Order & Stock Management system built with **Django 5.2 + Django REST Framework** (backend API) and **MySQL 8.0** (with an optional SQLite fallback for quick offline evaluation).
+Fullstack Wholesale Order & Stock Management system built with **Django 5.2 + Django REST Framework** (backend API), **MySQL 8.0** (primary database with InnoDB row-level locking), and **React 18 + TypeScript + Tailwind CSS + TanStack Query** (frontend SPA).
 
 > [!NOTE]
-> **Current Implementation Status**: The backend REST API (`backend-django/`), Swagger/OpenAPI documentation, seed command, and 39-test automated `pytest` suite (including multi-threaded concurrency tests) are complete and verified. The React + TypeScript frontend (`frontend-react/`) is the next planned phase.
+> Both the Django REST API (`backend-django/`, 39/39 `pytest` tests passing on MySQL 8.0) and the React + TypeScript frontend (`frontend-react/`, Vite + Tailwind CSS + Vitest tests) are complete and verified.
 
 ---
 
@@ -24,7 +24,15 @@ Order & Stock Management Application/
 │   ├── pytest.ini               # Pytest configuration
 │   ├── requirements.txt         # Pinned Python dependencies
 │   └── schema.yml               # Exported OpenAPI 3.0 schema
-├── frontend-react/              # Reserved for React + TypeScript SPA
+├── frontend-react/              # React 18 + TypeScript + Tailwind CSS + TanStack Query SPA
+│   ├── src/
+│   │   ├── api/                 # Axios JWT client (with refresh interceptor) & typed endpoints
+│   │   ├── components/          # AppLayout, OrderBuilderModal, StatusBadge, Skeletons
+│   │   ├── context/             # AuthContext (role helpers) & ToastContext (insufficient_stock alerts)
+│   │   ├── pages/               # LoginPage, ProductsPage, CustomersPage, OrdersPage, OrderDetailPage
+│   │   └── test/                # Vitest + React Testing Library component/integration tests
+│   ├── package.json
+│   └── vite.config.ts           # Vite dev proxy (/api -> http://127.0.0.1:8000) & Vitest config
 └── README.md
 ```
 
@@ -33,6 +41,7 @@ Order & Stock Management Application/
 ## Tech Stack
 
 - **Backend**: Python 3.14, Django 5.2, Django REST Framework, `djangorestframework-simplejwt` (JWT), `django-filter`, `drf-spectacular` (OpenAPI 3 + Swagger UI + ReDoc), `django-cors-headers`, `PyMySQL` + `cryptography`, `pytest` + `pytest-django`
+- **Frontend**: React 18, TypeScript, Vite, React Router, TanStack Query, Axios, Tailwind CSS, Lucide React, Vitest + React Testing Library
 - **Primary Database**: MySQL 8.0 (InnoDB, `utf8mb4`, `STRICT_TRANS_TABLES`, `READ COMMITTED`)
 - **Offline Fallback Database**: SQLite (`DB_ENGINE=sqlite`)
 
@@ -87,6 +96,27 @@ CREATE DATABASE IF NOT EXISTS order_stock_db
 ```
 
 ### 4. Sample User Logins (Created by `seed_data`)
+
+---
+
+## Frontend Setup & Running (`frontend-react/`)
+
+1. Install dependencies and start the Vite development server (make sure the Django backend is running on `http://127.0.0.1:8000`):
+   ```powershell
+   cd "E:\Order & Stock Management Application\frontend-react"
+   npm install
+   npm run dev
+   ```
+2. Open the app at **http://localhost:5173** (Vite automatically proxies `/api/*` requests to `http://127.0.0.1:8000`).
+3. Run the frontend automated tests and production build check:
+   ```powershell
+   npm test
+   npm run build
+   ```
+
+---
+
+### Sample User Logins (Created by `seed_data`)
 
 | Username | Password | Role (Django Group) | Capabilities |
 |---|---|---|---|
