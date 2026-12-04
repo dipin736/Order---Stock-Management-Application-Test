@@ -90,6 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const role = user?.role ?? null;
 
   const value = useMemo<AuthContextValue>(() => {
+    // UI permission - 403.
     const isAdmin = role === "Admin";
     const isSales = role === "Sales User";
     const isInventory = role === "Inventory Manager";

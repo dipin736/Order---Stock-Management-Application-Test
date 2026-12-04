@@ -86,6 +86,7 @@ apiClient.interceptors.response.use(
         return Promise.reject(error);
       }
 
+      // 401 token refreshe.
       if (!refreshPromise) {
         refreshPromise = axios
           .post<{ access: string }>(`${baseURL}/api/auth/refresh/`, {
