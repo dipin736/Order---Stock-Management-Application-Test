@@ -158,6 +158,40 @@ describe("OpsDesk Frontend Role Controls, Order Builder & Error Alerts", () => {
     expect(screen.getByRole("button", { name: /Add Product/i })).toBeInTheDocument();
   });
 
+  it("scopes Sales User product filters to Active Only and hides Inactive option and admin/stock actions", async () => {
+    const salesUser: UserProfile = {
+      id: 2,
+      username: "sales1",
+      email: "sales1@wholesale.local",
+      first_name: "Sam",
+      last_name: "Sales",
+      role: "Sales User",
+      groups: ["Sales User"],
+    };
+    vi.mocked(endpoints.fetchMeApi).mockResolvedValue(salesUser);
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<AppLayout />}>
+          <Route path="products" element={<ProductsPage />} />
+        </Route>
+      </Routes>,
+      ["/products"]
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Industrial Scanner")).toBeInTheDocument();
+    });
+
+    expect(endpoints.fetchProducts).toHaveBeenCalledWith(
+      expect.objectContaining({ is_active: "true" })
+    );
+    expect(screen.getByRole("option", { name: "Active Only" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Inactive" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add Product/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Adjust" })).not.toBeInTheDocument();
+  });
+
   it("calculates line totals and order total live in OrderBuilderModal", async () => {
     const user = userEvent.setup();
     vi.mocked(endpoints.fetchMeApi).mockResolvedValue({

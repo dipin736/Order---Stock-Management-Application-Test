@@ -23,6 +23,7 @@ interface AuthContextValue {
   login: (username: string, password: string, remember?: boolean) => Promise<void>;
   logout: () => void;
   canManageProducts: boolean;
+  canViewAllProducts: boolean;
   canAdjustStock: boolean;
   canManageCustomers: boolean;
   canCreateOrders: boolean;
@@ -106,6 +107,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       login,
       logout,
       canManageProducts: isAdmin,
+      canViewAllProducts: isAdmin || isInventory,
       canAdjustStock: isAdmin || isInventory,
       canManageCustomers: isAdmin || isSales,
       canCreateOrders: isAdmin || isSales,

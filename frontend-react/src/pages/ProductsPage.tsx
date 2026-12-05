@@ -28,7 +28,7 @@ import { useToast } from "../context/ToastContext";
 import type { Product, ProductPayload } from "../types/api";
 
 export function ProductsPage() {
-  const { canManageProducts, canAdjustStock } = useAuth();
+  const { canManageProducts, canViewAllProducts, canAdjustStock } = useAuth();
   const { showSuccess, showError } = useToast();
   const queryClient = useQueryClient();
 
@@ -46,11 +46,15 @@ export function ProductsPage() {
     const params: Record<string, string | number> = { page };
     if (search.trim()) params.search = search.trim();
     if (category) params.category = category;
-    if (statusFilter === "active") params.is_active = "true";
-    if (statusFilter === "inactive") params.is_active = "false";
+    if (!canViewAllProducts) {
+      params.is_active = "true";
+    } else {
+      if (statusFilter === "active") params.is_active = "true";
+      if (statusFilter === "inactive") params.is_active = "false";
+    }
     if (statusFilter === "low_stock") params.low_stock = "true";
     return params;
-  }, [page, search, category, statusFilter]);
+  }, [page, search, category, statusFilter, canViewAllProducts]);
 
   const productsQuery = useQuery({
     queryKey: ["products", queryParams],
@@ -86,8 +90,9 @@ export function ProductsPage() {
             Product Management
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Manage catalog SKUs, adjust warehouse stock levels, and deactivate
-            discontinued items.
+            {canViewAllProducts
+              ? "Manage catalog SKUs, adjust warehouse stock levels, and deactivate discontinued items."
+              : "Browse active catalog SKUs, unit prices, and real-time warehouse availability."}
           </p>
         </div>
         {canManageProducts && (
@@ -107,13 +112,15 @@ export function ProductsPage() {
         <div className="flex items-center justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Catalog Results
+              {canViewAllProducts ? "Catalog Results" : "Active Products"}
             </span>
             <p className="mt-1.5 text-3xl font-bold tabular-nums text-slate-900">
               {totalCount}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              {activeOnPage} active on current page
+              {canViewAllProducts
+                ? `${activeOnPage} active on current page`
+                : "Active catalog only"}
             </p>
           </div>
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -202,10 +209,19 @@ export function ProductsPage() {
               }}
               className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-600 focus:outline-none"
             >
-              <option value="all">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="low_stock">Low Stock</option>
-              <option value="inactive">Inactive</option>
+              {canViewAllProducts ? (
+                <>
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active</option>
+                  <option value="low_stock">Low Stock</option>
+                  <option value="inactive">Inactive</option>
+                </>
+              ) : (
+                <>
+                  <option value="all">Active Only</option>
+                  <option value="low_stock">Low Stock</option>
+                </>
+              )}
             </select>
           </div>
         </div>
